@@ -1,166 +1,179 @@
-Wiko View 2 Pro (W_C860) — TWRP Development
+Wiko View2 Pro (W_C860) — Unofficial TWRP Development
 
 <p align="center">
-  **Community TWRP Development Project**
-  <br>
-  Dedicated to the Wiko View 2 Pro (W_C860)
+  <strong>Community TWRP Development Project</strong><br>
+  Dedicated to the Wiko View2 Pro (W_C860)
 </p><p align="center">
   <img src="https://img.shields.io/badge/Device-W_C860-blue" />
-  <img src="https://img.shields.io/badge/Recovery-TWRP-success" />
+  <img src="https://img.shields.io/badge/Recovery-TWRP-orange" />
   <img src="https://img.shields.io/badge/Android-8.0.0-orange" />
-  <img src="https://img.shields.io/badge/Development-Active-yellow" />
+  <img src="https://img.shields.io/badge/Status-Data%20support%20in%20development-yellow" />
 </p>Project Overview
 
-This project focuses on TWRP recovery development for the Wiko View 2 Pro (W_C860).
+This repository contains an unofficial TWRP development project for the Wiko View2 Pro (W_C860).
 
-The recovery image included in this repository has been tested on the actual target device by the project owner. It successfully boots and works on the device.
+The main goal is to complete and verify support for the "/data" partition, including correct partition detection, mounting, filesystem handling, and encryption compatibility where possible.
 
-The remaining development task is to investigate and complete support for the "/data" partition.
+An existing recovery image, "twrp_c860_v2.img", is included in this repository. The project owner has reported that it boots on the target device. However, the available project history contains earlier warnings about incomplete testing. Therefore, boot reliability, basic recovery functionality, and image safety should be independently confirmed before anyone relies on or flashes this image.
 
-«Important: The recovery image is tested and working on the W_C860. The incomplete part is "/data" support, not basic device compatibility.»
-
----
+Important: This is a development project, not an officially supported TWRP release. The current priority is investigating and completing "/data" support.
 
 Current Project Status
 
 Component| Status
-TWRP recovery image| Tested and working
-Device compatibility| Confirmed by project owner
-Recovery boot| Working
-Basic recovery operation| Working
-"/data" partition support| Still under development
-Encryption / decryption| Requires further verification
-Backup and restore of "/data"| Requires further verification
+Existing recovery image| Available in the repository
+Recovery boot| Reported to boot by the project owner; needs reproducible verification
+Basic recovery functions| Require further testing and documentation
+"/data" partition mounting| Under investigation
+Filesystem support| Needs verification against stock firmware
+Encryption / decryption| Not yet confirmed
+Backup and restore of "/data"| Not yet confirmed
+Safe installation and recovery procedure| Needs verification and documentation
 
-These statuses distinguish confirmed device testing from functionality that still needs investigation.
+These statuses deliberately distinguish owner-reported results from independently verified functionality. No claim is made that all recovery features currently work.
 
-Device Specifications
+Device Information
 
 Property| Information
 Manufacturer| Wiko
-Model| Wiko View 2 Pro
+Model| Wiko View2 Pro
 Device codename| "W_C860"
-Board| "W_C860"
+Board / device identifier| "W_C860" (as reported by the owner)
 SoC| Qualcomm Snapdragon 450
-Platform| Qualcomm
-Android version| 8.0.0 Oreo
+Platform identifier| "SDM450" (shown by the owner's device information application; low-level platform strings still need confirmation)
+GPU| Qualcomm Adreno 506
+Original Android version| Android 8.0 Oreo
 Build ID| "OPR1.170623.032 release-keys"
 Kernel| "3.18.71-perf"
 Security patch| 2019-01-05
 
-Device information is based on properties reported by the device owner.
+Device properties above are based on information supplied by the device owner. The exact board configuration and platform strings should be confirmed from device properties and stock firmware before making device-tree changes.
 
----
+Official references:
 
-Recovery Download
+- "Wiko View2 Pro technical specifications" (https://data.wikomobile.com/ft/2123-view2-pro.pdf)
+- "Wiko View2 Pro user guide" (https://data.wikomobile.com/documents/fichiers/cdc21b96b4320fa3f29b6d0959b01b6d.pdf)
 
-"twrp_c860_v2.img"
+Existing Recovery Image
 
-The recovery image provided in this repository has been tested on the Wiko View 2 Pro (W_C860).
+File: ""twrp_c860_v2.img"" (./twrp_c860_v2.img)
 
-Download: "twrp_c860_v2.img" (./twrp_c860_v2.img)
+The image is provided for development and diagnostic purposes. The project owner has reported that it boots on a Wiko View2 Pro (W_C860), but its complete functionality and safety have not yet been independently established.
 
-Before flashing:
+Do not treat this image as a verified, ready-to-flash release. Before testing it, confirm the exact device variant, partition layout, image provenance, and a reliable method of restoring the original stock firmware/recovery. Do not flash it on other devices.
 
-- Confirm that your device is the Wiko View 2 Pro (W_C860).
-- Back up important data.
-- Make sure you have a suitable stock firmware recovery method.
-- Understand the risks of modifying recovery partitions.
+Main Development Goal: Complete "/data" Support
 
-Do not flash this image on other devices.
+The primary objective is to identify why "/data" is not yet fully supported and implement fixes based on diagnostic evidence.
 
----
+1. Device Tree and Recovery Configuration
 
-Main Development Focus: "/data" Partition
+- Review the existing device tree and TWRP configuration.
+- Confirm the correct Qualcomm platform and device-specific settings.
+- Review and correct "recovery.fstab".
+- Check compatibility with the actual Wiko stock firmware.
 
-The primary objective is to complete and verify "/data" partition functionality.
+2. Partition Layout
 
-The investigation includes:
+- Identify the correct userdata block-device path.
+- Verify partition names, sizes, and layout from the actual device.
+- Confirm that the recovery uses the correct block device.
 
-1. Partition Layout
+3. Filesystem and Mounting
 
-- Verify the device partition table.
-- Confirm the correct block-device path.
-- Inspect the recovery fstab configuration.
+- Identify the filesystem used by the stock "/data" partition.
+- Verify that the recovery kernel and userspace support it.
+- Investigate mount options and capture the exact mount errors.
 
-2. Filesystem and Mounting
+4. Encryption and Decryption
 
-- Identify the stock "/data" filesystem.
-- Check filesystem support in the recovery environment.
-- Investigate mount options and exact mount errors.
+- Determine whether the stock firmware uses full-disk encryption (FDE) or file-based encryption (FBE).
+- Verify the encryption implementation used by this Android 8.0 firmware.
+- Identify the required kernel, userspace, and vendor components.
+- Do not assume an encryption type until the device's configuration has been inspected.
 
-3. Encryption and Decryption
+5. Kernel and Vendor Components
 
-- Identify the stock firmware encryption configuration.
-- Verify compatibility with the device's encryption implementation.
-- Check required kernel and userspace components.
+- Review kernel configuration and storage/filesystem drivers.
+- Identify any missing libraries or vendor dependencies.
+- Compare relevant components with the original stock firmware.
+- Use other Snapdragon 450 devices only as technical references; do not copy their device-specific files without verifying compatibility.
 
-4. Kernel and Vendor Support
+6. Backup and Restore
 
-- Inspect relevant kernel configuration.
-- Verify storage and filesystem drivers.
-- Compare required vendor components with the stock firmware.
+- Verify whether TWRP can correctly back up and restore "/data".
+- Confirm how encryption metadata and user data are handled.
+- Test backup and restore only after the partition and encryption configuration are understood.
 
 No specific root cause is claimed until diagnostic evidence confirms it.
 
----
+Stock Firmware Information
 
-Diagnostic Information Needed
+The firmware package located by the project owner is named:
 
-To continue development, the following information is useful:
+"Wiko_View_2_Pro_MSM8953_V109_040119_8.0_QPST.zip"
 
-- TWRP recovery log: "/tmp/recovery.log"
-- Kernel log: "dmesg"
-- Recovery fstab
+The package filename contains "MSM8953", while the owner's device information application reports "SDM450" / Snapdragon 450. The filename alone is not sufficient to establish the phone's actual SoC or board platform. The firmware contents and device properties must be checked before using files from this package in the recovery.
+
+Diagnostic Information Requested
+
+Developers willing to help can request or review the following information collected from the actual W_C860 device:
+
+- TWRP "/tmp/recovery.log"
+- Kernel log ("dmesg")
+- Current recovery "recovery.fstab"
 - Stock firmware fstab files
 - Relevant "ro.crypto.*" properties
-- Partition layout information
-- Build logs, when investigating build issues
+- Partition layout and block-device paths
+- Device properties, including "ro.board.platform"
+- Kernel configuration and version
+- Build logs and relevant device-tree files
 
-Please remove personal information and sensitive device identifiers before sharing logs publicly.
-
----
+Please specify the exact commands and files required. Before posting logs publicly, remove personal information and sensitive identifiers.
 
 Development Roadmap
 
-- [x] Create a TWRP recovery image for W_C860.
-- [x] Test the recovery image on the target device.
-- [x] Confirm that the recovery boots and works.
-- [ ] Investigate "/data" partition limitations.
-- [ ] Collect and analyze recovery logs.
-- [ ] Verify partition and filesystem configuration.
-- [ ] Investigate encryption and decryption support.
-- [ ] Implement evidence-based fixes.
+- [x] Create an initial recovery image for W_C860.
+- [ ] Reproduce and document recovery boot on the target device.
+- [ ] Verify basic recovery functions.
+- [ ] Collect recovery and kernel diagnostic logs.
+- [ ] Confirm the partition layout and userdata block-device path.
+- [ ] Identify the stock "/data" filesystem.
+- [ ] Determine the stock encryption configuration (FDE/FBE, if enabled).
+- [ ] Review and correct the device tree and "recovery.fstab".
+- [ ] Implement fixes supported by diagnostic evidence.
 - [ ] Build and test an updated recovery image.
-- [ ] Document verified "/data" functionality.
+- [ ] Verify "/data" mounting, decryption, backup, and restore.
+- [ ] Document a tested and safe installation/recovery procedure.
 
----
+Safety Notes
 
-Important Safety Notes
+- Keep a copy of the original stock firmware and a known recovery method.
+- Do not flash an unverified image or assume that a successful boot proves full functionality.
+- Do not format "/data" as a shortcut for troubleshooting.
+- Do not erase encryption metadata or perform destructive partition operations without understanding their consequences.
+- Verify the target partition and device variant before any write operation.
+- Test changes individually and preserve known-good files.
 
-- Keep a copy of the original working recovery image.
-- Always make backups before experimenting.
-- Do not format "/data" as a troubleshooting shortcut.
-- Do not erase encryption metadata without understanding the consequences.
-- Test modifications individually.
-- Keep previous working builds available.
-
-A successful recovery boot does not automatically mean that every recovery feature is functional.
-
----
+A recovery image that boots is not necessarily capable of mounting, decrypting, backing up, or restoring every partition.
 
 Project Links
 
-- GitHub Repository: "Wiko View 2 Pro W_C860 TWRP Development" (https://github.com/maff6467-jpg/Wiko-View-2-Pro-W_C860-TWRP-Development-Data-Partition-Fix)
-- Recovery Image: "twrp_c860_v2.img" (./twrp_c860_v2.img)
-- Wiko View 2 Pro Technical Sheet: "Official Technical PDF" (https://data.wikomobile.com/ft/2123-view2-pro.pdf)
+- "GitHub repository" (https://github.com/maff6467-jpg/Wiko-View-2-Pro-W_C860-TWRP-Development-Data-Partition-Fix)
+- "Existing recovery image" (./twrp_c860_v2.img)
+- "Open a GitHub issue to discuss development or contribute" (https://github.com/maff6467-jpg/Wiko-View-2-Pro-W_C860-TWRP-Development-Data-Partition-Fix/issues/new)
+- "Official Wiko technical specifications" (https://data.wikomobile.com/ft/2123-view2-pro.pdf)
 
----
+How to Contribute
 
-Final Status
+If you have experience with TWRP, Qualcomm SDM450 / Snapdragon 450, Android 8.0, device trees, kernel configuration, or Android encryption, contributions are welcome.
 
-The "twrp_c860_v2.img" recovery image is tested and working on the project owner's Wiko View 2 Pro (W_C860).
+Useful contributions include:
 
-The current development challenge is completing and verifying "/data" partition support.
+- Reviewing the existing device tree and recovery configuration.
+- Analyzing logs from the actual device.
+- Identifying the correct partition and filesystem configuration.
+- Investigating encryption compatibility.
+- Submitting tested fixes and documenting reproducible results.
 
-Contributions, diagnostic logs, technical findings, and tested fixes are welcome.
+Thank you to everyone willing to help bring reliable TWRP support to the Wiko View2 Pro (W_C860).
